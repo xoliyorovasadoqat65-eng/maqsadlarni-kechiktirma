@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HabitFlow — Kunlik Maqsad va Odatlar Trekeri</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --border: rgba(148, 163, 184, 0.16);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: min(1080px, 92%);
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .date-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .main-content {
+      padding: 28px 0 56px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 360px) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric {
+      display: block;
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .form-card h2,
+    .list-card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 4px;
+    }
+
+    form {
+      margin-top: 16px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+
+    input,
+    select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .list-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .habits-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .habit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      transition: border-color 0.15s ease;
+    }
+
+    .habit-item.done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .habit-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--muted);
+      background: transparent;
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .habit-item.done .check-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e16;
+    }
+
+    .habit-title {
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    .habit-item.done .habit-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .habit-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tag {
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .habit-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .streak-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fbbf24;
+      white-space: nowrap;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 9px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .del-btn:hover {
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    .list-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-2);
+    }
+
+    .full-btn {
+      width: 100%;
+      padding: 11px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">Habit<span>Flow</span></div>
+      <div id="todayDate" class="date-pill"></div>
+      <button id="soundToggle" class="btn btn-ghost" type="button" onclick="toggleAmbientSound()">
+        ♪ Ohang: O‘chiq
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="summary-grid">
+      <div class="card">
+        <span class="label">Bugungi bajarilish</span>
+        <strong id="completionPercent" class="metric">0%</strong>
+        <div class="progress-track">
+          <div id="completionBar" class="progress-fill"></div>
+        </div>
+        <small id="completionCount" class="muted">0 / 0 vazifa bajarildi</small>
+      </div>
+
+      <div class="card">
+        <span class="label">Eng uzun streak</span>
+        <strong id="bestStreak" class="metric">0 kun</strong>
+        <small class="muted">Ketma-ket bajarilgan kunlar</small>
+      </div>
+
+      <div class="card">
+        <span class="label">Faol maqsadlar</span>
+        <strong id="activeGoalsCount" class="metric">0 ta</strong>
+        <small class="muted">Kunlik va odat maqsadlari</small>
+      </div>
+    </section>
+
+    <section class="workspace-grid">
+      <!-- Yangi odat / maqsad qo'shish -->
+      <div class="card form-card">
+        <h2>Yangi maqsad yoki odat</h2>
+        <p class="muted">Kundalik odat yoki aniq maqsad qo‘shing</p>
+
+        <form id="habitForm" onsubmit="addHabit(event)">
+          <div class="field">
+            <label for="habitTitle">Nomi</label>
+            <input
+              id="habitTitle"
+              type="text"
+              placeholder="Masalan: 30 daqiqa kitob o‘qish"
+              required
+            />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="habitType">Turi</label>
+              <select id="habitType">
+                <option value="Odat">Odat</option>
+                <option value="Maqsad">Maqsad</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="habitCategory">Yo‘nalish</label>
+              <select id="habitCategory">
+                <option value="Salomatlik">Salomatlik</option>
+                <option value="Bilim">Bilim</option>
+                <option value="Ish / Loyiha">Ish / Loyiha</option>
+                <option value="Shaxsiy">Shaxsiy</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="habitTarget">Kunlik me’yor / izoh (ixtiyoriy)</label>
+            <input
+              id="habitTarget"
+              type="text"
+              placeholder="Masalan: 2 litr suv yoki 15 bet"
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary full-btn">+ Qo‘shish</button>
+        </form>
+      </div>
+
+      <!-- Bugungi odatlar va maqsadlar ro'yxati -->
+      <div class="card list-card">
+        <div class="list-header">
+          <div>
+            <h2>Bugungi ro‘yxat</h2>
+            <p class="muted">Bajarilganini belgilang — natija avtomatik saqlanadi</p>
+          </div>
+          <div class="filter-group" id="filterGroup">
+            <button type="button" class="filter-btn active" data-filter="all" onclick="setFilter('all')">
+              Barchasi
+            </button>
+            <button type="button" class="filter-btn" data-filter="Odat" onclick="setFilter('Odat')">
+              Odatlar
+            </button>
+            <button type="button" class="filter-btn" data-filter="Maqsad" onclick="setFilter('Maqsad')">
+              Maqsadlar
+            </button>
+          </div>
+        </div>
+
+        <div id="habitsList" class="habits-list"></div>
+
+        <div class="list-footer">
+          <button type="button" class="btn btn-ghost" onclick="resetTodayChecks()">
+            Bugungi belgilarni tozalash
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="restoreDefaults()">
+            Standart ro‘yxatni tiklash
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "habitflow_data_v1";
+
+    const DEFAULT_HABITS = [
+      {
+        id: "h1",
+        title: "2 litr suv ichish",
+        type: "Odat",
+        category: "Salomatlik",
+        target: "Kunlik norma",
+        done: false,
+        streak: 3
+      },
+      {
+        id: "h2",
+        title: "30 daqiqa o‘qish / o‘rganish",
+        type: "Odat",
+        category: "Bilim",
+        target: "Har kuni",
+        done: false,
+        streak: 5
+      },
+      {
+        id: "h3",
+        title: "Jismoniy mashq yoki sayr",
+        type: "Odat",
+        category: "Salomatlik",
+        target: "25 daqiqa",
+        done: false,
+        streak: 2
+      },
+      {
+        id: "h4",
+        title: "Asosiy kunlik vazifani yakunlash",
+        type: "Maqsad",
+        category: "Ish / Loyiha",
+        target: "1 ta ustuvor ish",
+        done: false,
+        streak: 4
+      }
+    ];
+
+    let state = loadState();
+    let currentFilter = "all";
+
+    function todayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function loadState() {
+      const today = todayKey();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return { lastDate: today, habits: DEFAULT_HABITS.map((x) => ({ ...x })) };
+        }
+        const parsed = JSON.parse(raw);
+        const habits = Array.isArray(parsed.habits)
+          ? parsed.habits
+          : DEFAULT_HABITS.map((x) => ({ ...x }));
+
+        if (parsed.lastDate && parsed.lastDate !== today) {
+          habits.forEach((h) => {
+            h.done = false;
+          });
+        }
+        return { lastDate: today, habits };
+      } catch {
+        return { lastDate: today, habits: DEFAULT_HABITS.map((x) => ({ ...x })) };
+      }
+    }
+
+    function saveState() {
+      state.lastDate = todayKey();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderDateBadge() {
+      const now = new Date();
+      const formatted = now.toLocaleDateString("uz-UZ", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+      document.getElementById("todayDate").textContent = formatted;
+    }
+
+    function addHabit(event) {
+      event.preventDefault();
+      const titleInput = document.getElementById("habitTitle");
+      const typeInput = document.getElementById("habitType");
+      const categoryInput = document.getElementById("habitCategory");
+      const targetInput = document.getElementById("habitTarget");
+
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      state.habits.unshift({
+        id: `h_${Date.now()}`,
+        title,
+        type: typeInput.value,
+        category: categoryInput.value,
+        target: targetInput.value.trim() || "Kunlik",
+        done: false,
+        streak: 0
+      });
+
+      saveState();
+      titleInput.value = "";
+      targetInput.value = "";
+      render();
+    }
+
+    function toggleHabitDone(id) {
+      const item = state.habits.find((h) => h.id === id);
+      if (!item) return;
+
+      item.done = !item.done;
+      item.streak = item.done ? item.streak + 1 : Math.max(0, item.streak - 1);
+      saveState();
+      render();
+    }
+
+    function deleteHabit(id) {
+      state.habits = state.habits.filter((h) => h.id !== id);
+      saveState();
+      render();
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll("#filterGroup .filter-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.filter === filter);
+      });
+      renderList();
+    }
+
+    function resetTodayChecks() {
+      state.habits.forEach((h) => {
+        if (h.done) {
+          h.done = false;
+          h.streak = Math.max(0, h.streak - 1);
+        }
+      });
+      saveState();
+      render();
+    }
+
+    function restoreDefaults() {
+      state.habits = DEFAULT_HABITS.map((x) => ({ ...x }));
+      saveState();
+      render();
+    }
+
+    function renderSummary() {
+      const total = state.habits.length;
+      const doneCount = state.habits.filter((h) => h.done).length;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+      const maxStreak = state.habits.reduce((max, h) => Math.max(max, h.streak || 0), 0);
+
+      document.getElementById("completionPercent").textContent = `${pct}%`;
+      document.getElementById("completionBar").style.width = `${pct}%`;
+      document.getElementById("completionCount").textContent = `${doneCount} / ${total} vazifa bajarildi`;
+      document.getElementById("bestStreak").textContent = `${maxStreak} kun`;
+      document.getElementById("activeGoalsCount").textContent = `${total} ta`;
+    }
+
+    function renderList() {
+      const container = document.getElementById("habitsList");
+      const filtered =
+        currentFilter === "all"
+          ? state.habits
+          : state.habits.filter((h) => h.type === currentFilter);
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">Bu bo‘limda hozircha yozuv yo‘q.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      filtered.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = `habit-item ${item.done ? "done" : ""}`;
+
+        const left = document.createElement("div");
+        left.className = "habit-left";
+
+        const checkBtn = document.createElement("button");
+        checkBtn.type = "button";
+        checkBtn.className = "check-btn";
+        checkBtn.setAttribute("aria-label", "Bajarildi deb belgilash");
+        checkBtn.textContent = item.done ? "✓" : "";
+        checkBtn.onclick = () => toggleHabitDone(item.id);
+
+        const textWrap = document.createElement("div");
+        const titleEl = document.createElement("div");
+        titleEl.className = "habit-title";
+        titleEl.textContent = item.title;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "habit-meta";
+
+        const typeTag = document.createElement("span");
+        typeTag.className = "tag";
+        typeTag.textContent = item.type;
+
+        const catSpan = document.createElement("span");
+        catSpan.textContent = item.category;
+
+        const targetSpan = document.createElement("span");
+        targetSpan.textContent = `• ${item.target}`;
+
+        metaEl.append(typeTag, catSpan, targetSpan);
+        textWrap.append(titleEl, metaEl);
+        left.append(checkBtn, textWrap);
+
+        const right = document.createElement("div");
+        right.className = "habit-right";
+
+        const streakSpan = document.createElement("span");
+        streakSpan.className = "streak-badge";
+        streakSpan.textContent = `🔥 ${item.streak}k`;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "del-btn";
+        delBtn.textContent = "O‘chirish";
+        delBtn.onclick = () => deleteHabit(item.id);
+
+        right.append(streakSpan, delBtn);
+        row.append(left, right);
+        container.appendChild(row);
+      });
+    }
+
+    function render() {
+      renderSummary();
+      renderList();
+    }
+
+    // Yengil fon ohangi (ixtiyoriy)
+    let audioCtx = null;
+    let soundInterval = null;
+    let soundOn = false;
+    const notes = [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 392.0];
+    let noteIdx = 0;
+
+    function toggleAmbientSound() {
+      const btn = document.getElementById("soundToggle");
+      if (!soundOn) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        soundOn = true;
+        btn.textContent = "♪ Ohang: Yoniq";
+
+        soundInterval = setInterval(() => {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(notes[noteIdx % notes.length], now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.03, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.5);
+          noteIdx += 1;
+        }, 520);
+      } else {
+        soundOn = false;
+        btn.textContent = "♪ Ohang: O‘chiq";
+        if (soundInterval) {
+          clearInterval(soundInterval);
+          soundInterval = null;
+        }
+      }
+    }
+
+    renderDateBadge();
+    render();
+  </script>
+</body>
+</html>
